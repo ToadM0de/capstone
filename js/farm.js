@@ -1,14 +1,18 @@
 import {
   workers,
-  leaves,
-  spendLeaves,
+  seeds,
+  spendSeeds,
   addFood,
+  addSeeds,
+  addLeaves,
+  addTwigs,
   spendWorkers,
   updateResources,
+  canStoreFood,
 } from "./queen.js";
 
 let unlockedPlots = 1;
-let plotUpgradeCost = 10;
+let plotUpgradeCost = 5;
 let plots = {
   1: null,
   2: null,
@@ -20,49 +24,67 @@ const crops = {
   grass: {
     name: "Grass",
     cost: 5,
-    growTime: 0,
+    growTime: 5,
     food: 10,
+    seeds: 2,
+    leaves: 0,
+    twigs: 0,
     plotRequired: 1,
   },
 
-  moss: {
-    name: "Moss",
-    cost: 10,
-    growTime: 20,
+  shrub: {
+    name: "shrub",
+    cost: 8,
+    growTime: 10,
     food: 20,
+    seeds: 8,
+    leaves: 2,
+    twigs: 2,
     plotRequired: 1,
   },
 
   clover: {
     name: "Clover",
-    cost: 15,
-    growTime: 30,
-    food: 35,
+    cost: 12,
+    growTime: 15,
+    food: 30,
     plotRequired: 2,
+    seeds: 3,
+    leaves: 1,
+    twigs: 0,
   },
 
   flower: {
     name: "Flower",
-    cost: 20,
-    growTime: 40,
-    food: 50,
+    cost: 16,
+    growTime: 20,
+    food: 40,
     plotRequired: 2,
-  },
-
-  mushroom: {
-    name: "Mushroom",
-    cost: 30,
-    growTime: 60,
-    food: 80,
-    plotRequired: 3,
+    seeds: 3,
+    leaves: 2,
+    twigs: 0,
   },
 
   sappling: {
     name: "Sappling",
-    cost: 40,
-    growTime: 90,
-    food: 120,
+    cost: 20,
+    growTime: 30,
+    food: 55,
+    plotRequired: 3,
+    seeds: 4,
+    leaves: 0,
+    twigs: 2,
+  },
+
+  berries: {
+    name: "Berries",
+    cost: 25,
+    growTime: 40,
+    food: 70,
     plotRequired: 4,
+    seeds: 5,
+    leaves: 1,
+    twigs: 3,
   },
 };
 
@@ -77,12 +99,15 @@ const crop4 = document.getElementById("crop4");
 const unlockPlotArea = document.querySelector(".unlockPlotArea");
 const unlockPlotPopup = unlockPlotArea.querySelector(".popup");
 const unlockPlotBtn = document.getElementById("unlockPlotBtn");
+unlockPlotBtn.textContent = "Upgrade Farm";
 const plotWorkerCost = document.getElementById("plotWorkerCost");
 const plotUpgradeTitle = document.getElementById("plotUpgradeTitle");
 const plotMessage = document.getElementById("plotMessage");
 const farmTimer = document.getElementById("farmTimer");
 const farmTimerText = document.getElementById("farmTimerText");
 const cropPopup = document.createElement("div");
+
+window.canOpenPlantPopup = false;
 
 cropPopup.classList.add("popup", "farmPopup");
 
@@ -104,7 +129,6 @@ function closeCropPopup() {
   }, 300);
 }
 
-// Checks what crops can be planted based off of plot upgrades
 function getAvailableCrops() {
   return Object.entries(crops).filter(function ([key, crop]) {
     return crop.plotRequired <= unlockedPlots;
@@ -112,6 +136,9 @@ function getAvailableCrops() {
 }
 
 function showPlantPopup(plotNumber, target) {
+  if (!window.canOpenPlantPopup) {
+    return;
+  }
   if (plots[plotNumber] !== null) {
     return;
   }
@@ -124,7 +151,6 @@ function showPlantPopup(plotNumber, target) {
   const cropOptions = cropPopup.querySelector(".cropOptions");
   const availableCrops = getAvailableCrops();
 
-  //Creates an html element of every crop
   availableCrops.forEach(function ([cropId, crop]) {
     const option = document.createElement("div");
 
@@ -132,42 +158,61 @@ function showPlantPopup(plotNumber, target) {
 
     option.innerHTML = `
       <p>${crop.name}</p>
-      <p>Leaf cost: ${crop.cost}</p>
+      <p>Seed cost: ${crop.cost}</p>
       <p>Grow time: ${crop.growTime} seconds</p>
       <button type="button">Plant</button>
     `;
 
     const button = option.querySelector("button");
+    const tutorialLimitReached =
+      window.farmTutorialActive && !window.canPlantTutorialCrop(cropId);
+    const resourceMessage = document.createElement("p");
+    resourceMessage.classList.add("cropResourceMessage");
+    option.appendChild(resourceMessage);
 
-    button.disabled = leaves < crop.cost;
-
+    button.disabled = tutorialLimitReached;
     button.addEventListener("click", function () {
-      plantCrop(plotNumber, cropId);
+      plantCrop(plotNumber, cropId, resourceMessage);
     });
 
     cropOptions.appendChild(option);
   });
 
   positionPopup(cropPopup, target);
-
   cropPopup.style.display = "block";
 }
 
-function plantCrop(plotNumber, cropId) {
+function plantCrop(plotNumber, cropId, resourceMessage) {
   const crop = crops[cropId];
 
-  //   Checks if theres enough leaves to spend
-  if (!spendLeaves(crop.cost)) {
+  if (window.farmTutorialActive && !window.canPlantTutorialCrop(cropId)) {
     return;
   }
 
-  //   Saves crop info
+  if (!spendSeeds(crop.cost)) {
+    resourceMessage.textContent =
+      "Not enough seeds! You need " + crop.cost + " seeds to plant this crop.";
+
+    return;
+  }
+
+  resourceMessage.textContent = "";
+
   plots[plotNumber] = {
     cropId: cropId,
     plantedAt: Date.now(),
     readyAt: Date.now() + crop.growTime * 1000,
     grown: false,
   };
+
+  window.dispatchEvent(
+    new CustomEvent("tutorialEvent", {
+      detail: {
+        action: "cropPlanted",
+        crop: cropId,
+      },
+    }),
+  );
 
   const cropImg = document.getElementById("crop" + plotNumber);
   cropImg.classList.add("hidden");
@@ -176,7 +221,6 @@ function plantCrop(plotNumber, cropId) {
 
   const currentCrop = plots[plotNumber];
 
-  //   Waits on crop to finish growing before running
   setTimeout(function () {
     if (plots[plotNumber] !== currentCrop) {
       return;
@@ -187,12 +231,20 @@ function plantCrop(plotNumber, cropId) {
     showGrownCrop(plotNumber);
     hideFarmTimer(plotNumber);
 
+    window.dispatchEvent(
+      new CustomEvent("tutorialEvent", {
+        detail: {
+          action: "cropGrown",
+          crop: cropId,
+        },
+      }),
+    );
+
     clearTimeout(popupCloseTimeout);
     cropPopup.style.display = "none";
   }, crop.growTime * 1000);
 }
 
-//Shows crop img depending on what plot area the crop is growing in
 function showGrownCrop(plotNumber) {
   const cropImg = document.getElementById(`crop${plotNumber}`);
 
@@ -201,7 +253,6 @@ function showGrownCrop(plotNumber) {
   }
 }
 
-// Handles harvest popup after crop is done growing
 function showHarvestPopup(plotNumber, target) {
   const currentCrop = plots[plotNumber];
 
@@ -212,14 +263,19 @@ function showHarvestPopup(plotNumber, target) {
   const crop = crops[currentCrop.cropId];
 
   cropPopup.innerHTML = `
-    <h3>${crop.name}</h3>
+  <h3>${crop.name}</h3>
 
-    <p>Food gained: ${crop.food}</p>
+  <p>Food gained: ${crop.food}</p>
+  <p>Seeds gained: ${crop.seeds || 0}</p>
+  <p>Leaves gained: ${crop.leaves || 0}</p>
+  <p>Twigs gained: ${crop.twigs || 0}</p>
 
-    <button type="button" id="harvestCropBtn">
-      Harvest
-    </button>
-  `;
+  <p id="harvestMessage"></p>
+
+  <button type="button" id="harvestCropBtn">
+    Harvest
+  </button>
+`;
 
   const harvestBtn = cropPopup.querySelector("#harvestCropBtn");
 
@@ -232,7 +288,6 @@ function showHarvestPopup(plotNumber, target) {
   cropPopup.style.display = "block";
 }
 
-// What happens when clicking the harvest button
 function harvestCrop(plotNumber) {
   const currentCrop = plots[plotNumber];
 
@@ -242,7 +297,28 @@ function harvestCrop(plotNumber) {
 
   const crop = crops[currentCrop.cropId];
 
+  if (!canStoreFood(crop.food)) {
+    const harvestMessage = cropPopup.querySelector("#harvestMessage");
+
+    harvestMessage.textContent =
+      "Not enough food space! Upgrade your food storage or use some food first.";
+
+    return;
+  }
+
   addFood(crop.food);
+  addSeeds(crop.seeds || 0);
+  addLeaves(crop.leaves || 0);
+  addTwigs(crop.twigs || 0);
+
+  window.dispatchEvent(
+    new CustomEvent("tutorialEvent", {
+      detail: {
+        action: "cropHarvested",
+        crop: currentCrop.cropId,
+      },
+    }),
+  );
 
   const cropElement = document.getElementById("crop" + plotNumber);
 
@@ -253,7 +329,6 @@ function harvestCrop(plotNumber) {
   cropPopup.style.display = "none";
 }
 
-// Positions the popup and makes sure it doesnt leave the browser
 function positionPopup(popup, target) {
   const position = target.getBoundingClientRect();
 
@@ -281,7 +356,6 @@ function positionPopup(popup, target) {
   popup.style.top = popupTop + "px";
 }
 
-// Doesnt close crop popup until mouse leaves the popup
 cropPopup.addEventListener("mouseenter", function () {
   keepCropPopupOpen();
 });
@@ -290,34 +364,31 @@ cropPopup.addEventListener("mouseleave", function () {
   closeCropPopup();
 });
 
-// Controls what happens when a mouse hovers over a plot depending on what state its in
 plotAreas.forEach(function (area) {
   const plotId = area.getAttribute("plot");
 
   const plotNumber = Number(plotId.replace("plot", ""));
 
   area.addEventListener("mouseenter", function () {
+    if (area.classList.contains("areaCovered")) {
+      return;
+    }
+
     if (plotNumber > unlockedPlots) {
       return;
     }
 
     keepCropPopupOpen();
 
-    // If empty, show crop popup
     if (plots[plotNumber] === null) {
       showPlantPopup(plotNumber, area);
-    }
-    // If crop is grown, show harvest popup
-    else if (plots[plotNumber].grown) {
+    } else if (plots[plotNumber].grown) {
       showHarvestPopup(plotNumber, area);
-    }
-    // If crop is growing, show timer
-    else {
+    } else {
       showFarmTimer(plotNumber, area);
     }
   });
 
-  //   Prevents popups from going away when the mouse is hovering over them
   area.addEventListener("mouseleave", function () {
     hideFarmTimer(plotNumber);
 
@@ -328,12 +399,9 @@ plotAreas.forEach(function (area) {
 let hoveredGrowingPlot = null;
 let farmTimerInterval = null;
 
-// Handles timer
 function showFarmTimer(plotNumber, target) {
-  // Grabs the crop thats growing
   const currentCrop = plots[plotNumber];
 
-  //   Checks if crop is growing
   if (!currentCrop || currentCrop.grown) {
     return;
   }
@@ -351,7 +419,6 @@ function showFarmTimer(plotNumber, target) {
   }, 1000);
 }
 
-// Hides timer once finished
 function hideFarmTimer(plotNumber) {
   if (hoveredGrowingPlot === plotNumber) {
     hoveredGrowingPlot = null;
@@ -362,7 +429,6 @@ function hideFarmTimer(plotNumber) {
   }
 }
 
-// Updates timer
 function updateFarmTimer(target) {
   if (hoveredGrowingPlot === null) {
     return;
@@ -370,7 +436,6 @@ function updateFarmTimer(target) {
 
   const currentCrop = plots[hoveredGrowingPlot];
 
-  //   Checks if crop exists and is finished growing
   if (!currentCrop || currentCrop.grown) {
     hideFarmTimer(hoveredGrowingPlot);
     return;
@@ -384,35 +449,70 @@ function updateFarmTimer(target) {
   positionPopup(farmTimer, target);
 }
 
-// Handles plot upgrades, makes sure popup doesnt show up after all upgrades are bought
 function updatePlotUpgrade() {
   plotUpgradeTitle.textContent = "Unlock Plot " + (unlockedPlots + 1);
 
   plotWorkerCost.textContent = plotUpgradeCost;
 
-  unlockPlotBtn.disabled = workers < plotUpgradeCost;
+  unlockPlotBtn.disabled = false;
 
-  if (unlockedPlots >= 4) {
+  if (!window.nurseryUpgradesVisible) {
     unlockPlotArea.classList.add("hidden");
+  } else if (unlockedPlots >= 4) {
+    unlockPlotArea.classList.add("hidden");
+  } else if (unlockedPlots === 2 && !window.thirdUpgradesAllowed) {
+    unlockPlotArea.classList.add("hidden");
+  } else {
+    unlockPlotArea.classList.remove("hidden");
   }
 }
 
-// Handles unlocking plots
+window.addEventListener("farmTasksAvailable", function () {
+  updatePlotUpgrade();
+});
+
+window.addEventListener("thirdUpgradesAvailable", function () {
+  updatePlotUpgrade();
+});
+
+document.addEventListener("resourcesUpdated", function () {
+  updatePlotUpgrade();
+});
+
+window.addEventListener("nurseryUpgradesAvailable", function () {
+  updatePlotUpgrade();
+});
+
 unlockPlotBtn.addEventListener("click", function () {
   unlockPlotBtn.blur();
 
-  //   Are all the plots unlocked?
   if (unlockedPlots >= 4) {
     return;
   }
-  // Are there enough workers?
-  if (!spendWorkers(plotUpgradeCost)) {
-    plotMessage.textContent = "Not enough workers";
+
+  if (unlockedPlots >= 2 && !window.thirdUpgradesAllowed) {
+    plotMessage.textContent = "";
     return;
   }
+
+  if (!spendWorkers(plotUpgradeCost)) {
+    plotMessage.textContent = "Not enough workers!";
+    return;
+  }
+
+  plotMessage.textContent = "";
+
   unlockedPlots++;
 
-  //   Unhides the new plot depending on what is already unlocked
+  window.dispatchEvent(
+    new CustomEvent("tutorialEvent", {
+      detail: {
+        action: "plotUnlocked",
+        plot: unlockedPlots,
+      },
+    }),
+  );
+
   if (unlockedPlots === 2) {
     plot2.classList.remove("hidden");
   } else if (unlockedPlots === 3) {
@@ -425,23 +525,17 @@ unlockPlotBtn.addEventListener("click", function () {
     `.plotArea[plot="plot${unlockedPlots}"]`,
   );
 
-  //   Removes locked class from unlocked plot
   if (newPlot) {
     newPlot.classList.remove("locked");
   }
-  plotUpgradeCost += 10;
 
-  plotMessage.textContent = "";
-  unlockPlotPopup.classList.add("upgrade-hidden");
+  const plotUpgradeCosts = [5, 8, 12];
+
+  plotUpgradeCost = plotUpgradeCosts[unlockedPlots - 1] || 12;
 
   updatePlotUpgrade();
 });
 
-unlockPlotArea.addEventListener("mouseleave", function () {
-  unlockPlotPopup.classList.remove("upgrade-hidden");
-});
-
-// Checks what plots are locked and unlocked
 plotAreas.forEach(function (area) {
   const plotId = area.getAttribute("plot");
   const plotNumber = Number(plotId.replace("plot", ""));
@@ -450,6 +544,10 @@ plotAreas.forEach(function (area) {
     area.classList.add("locked");
   }
 });
+
+export function getUnlockedPlots() {
+  return unlockedPlots;
+}
 
 updatePlotUpgrade();
 updateResources();

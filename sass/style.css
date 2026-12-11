@@ -46,7 +46,7 @@ h1, h2, h3, h4, h5, h6, p {
   left: 2%;
   z-index: 100;
   padding: 12px;
-  background: white;
+  background: rgba(255, 255, 255, 0.92);
   border-radius: 10px;
   font-size: 18px;
 }
@@ -80,8 +80,8 @@ h1, h2, h3, h4, h5, h6, p {
   transform: translateX(-50%);
   width: 180px;
   padding: 15px;
-  background: white;
-  border: 2px solid brown;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #3d2a1d;
   border-radius: 10px;
   text-align: center;
   opacity: 0;
@@ -90,9 +90,15 @@ h1, h2, h3, h4, h5, h6, p {
   transition: opacity 0.2s ease;
 }
 
-.hover:hover > .popup,
-.hover:focus-within > .popup {
+.hover:not(.areaCovered):hover > .popup,
+.hover:not(.areaCovered):focus-within > .popup {
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.hover:not(.areaCovered):hover > .popup,
+.hover:not(.areaCovered):focus-within > .popup {
   visibility: visible;
   pointer-events: auto;
 }
@@ -107,7 +113,7 @@ h1, h2, h3, h4, h5, h6, p {
   border: none;
   border-radius: 5px;
   background-color: green;
-  color: white;
+  color: rgba(255, 255, 255, 0.92);
   cursor: pointer;
   font-weight: bold;
 }
@@ -116,10 +122,10 @@ h1, h2, h3, h4, h5, h6, p {
   position: fixed;
   display: none;
   padding: 10px 15px;
-  background: white;
-  border: 2px solid brown;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #3d2a1d;
   border-radius: 10px;
-  color: brown;
+  color: #3d2a1d;
   font-size: 14px;
   text-align: center;
   z-index: 100;
@@ -129,10 +135,10 @@ h1, h2, h3, h4, h5, h6, p {
   position: fixed;
   display: none;
   padding: 10px 15px;
-  background: white;
-  border: 2px solid brown;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #3d2a1d;
   border-radius: 10px;
-  color: brown;
+  color: #3d2a1d;
   font-size: 14px;
   text-align: center;
   z-index: 100;
@@ -144,10 +150,10 @@ h1, h2, h3, h4, h5, h6, p {
   left: 50%;
   transform: translate(-50%, -50%);
   padding: 20px 30px;
-  background: white;
-  border: 3px solid brown;
+  background: rgba(255, 255, 255, 0.92);
+  border: 3px solid #3d2a1d;
   border-radius: 12px;
-  color: brown;
+  color: #3d2a1d;
   font-size: 22px;
   font-weight: bold;
   z-index: 100;
@@ -160,7 +166,6 @@ h1, h2, h3, h4, h5, h6, p {
   pointer-events: none;
 }
 
-/* Invisible egg hover areas */
 .eggArea {
   position: absolute;
   width: 3%;
@@ -234,8 +239,8 @@ h1, h2, h3, h4, h5, h6, p {
   z-index: 10;
 }
 
-.unlockPlotArea:hover > .popup,
-.unlockPlotArea:focus-within > .popup {
+.unlockPlotArea:not(.areaCovered):hover > .popup,
+.unlockPlotArea:not(.areaCovered):focus-within > .popup {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -283,8 +288,8 @@ h1, h2, h3, h4, h5, h6, p {
   overflow-y: auto;
   overflow-x: hidden;
   padding: 15px;
-  background: white;
-  border: 2px solid brown;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #3d2a1d;
   border-radius: 10px;
   text-align: center;
   z-index: 100;
@@ -294,7 +299,7 @@ h1, h2, h3, h4, h5, h6, p {
 
 .farmPopup h3 {
   margin-bottom: 12px;
-  color: brown;
+  color: #3d2a1d;
 }
 
 .farmPopup p {
@@ -310,9 +315,9 @@ h1, h2, h3, h4, h5, h6, p {
 
 .cropOption {
   padding: 10px;
-  border: 1px solid brown;
+  border: 1px solid #3d2a1d;
   border-radius: 8px;
-  background: white;
+  background: rgba(255, 255, 255, 0.92);
 }
 
 .cropOption p {
@@ -325,7 +330,7 @@ h1, h2, h3, h4, h5, h6, p {
   border: none;
   border-radius: 5px;
   background-color: green;
-  color: white;
+  color: #fff4d8;
   cursor: pointer;
   font-weight: bold;
 }
@@ -334,16 +339,584 @@ h1, h2, h3, h4, h5, h6, p {
   position: fixed;
   display: none;
   padding: 10px 15px;
-  background: white;
-  border: 2px solid brown;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #3d2a1d;
   border-radius: 10px;
-  color: brown;
+  color: #3d2a1d;
   font-size: 14px;
   text-align: center;
   z-index: 100;
   pointer-events: none;
 }
 
-.unlockPlotArea > .popup.upgrade-hidden {
+.foodStorageHover {
+  left: 20%;
+  top: 52%;
+}
+
+.bedroom {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+}
+
+.bedHover {
+  position: absolute;
+  left: 13%;
+  top: 75%;
+  width: 12%;
+  height: 12%;
+  z-index: 100;
+}
+
+.bedHover:hover > .popup,
+.bedHover:focus-within > .popup {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.bedHover button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.forageHover {
+  position: absolute;
+  left: 46.5%;
+  top: 35%;
+  width: 10%;
+  height: 12%;
+  z-index: 100;
+}
+
+.forageHover:not(.areaCovered):hover > .popup,
+.forageHover:not(.areaCovered):focus-within > .popup {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.forageTimer {
+  position: fixed;
+  display: none;
+  padding: 10px 15px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #3d2a1d;
+  border-radius: 10px;
+  color: #3d2a1d;
+  font-size: 14px;
+  text-align: center;
+  z-index: 200;
+  pointer-events: none;
+}
+
+.forageFinishedPopup {
+  position: fixed;
+  display: none;
+  width: 200px;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #3d2a1d;
+  border-radius: 10px;
+  color: #3d2a1d;
+  text-align: center;
+  z-index: 200;
+}
+
+.forageFinishedPopup p {
+  margin-bottom: 12px;
+}
+
+.forageFinishedPopup button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 5px;
+  background-color: green;
+  color: #fff4d8;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.forageModal {
+  position: fixed;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 500;
+}
+
+.forageModal.open {
+  display: flex;
+}
+
+.forageModalContent {
+  position: relative;
+  width: 75%;
+  max-width: 850px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 30px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 3px solid #3d2a1d;
+  border-radius: 15px;
+  text-align: center;
+}
+
+.forageModalContent h2 {
+  color: #3d2a1d;
+  margin-bottom: 15px;
+}
+
+.forageModalContent p {
+  margin-bottom: 12px;
+}
+
+.forageCloseBtn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 5px;
+  background: #3d2a1d;
+  color: #fff4d8;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.forageOptions {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 25px;
+  margin-bottom: 20px;
+}
+
+.forageOption {
+  flex: 1;
+  min-width: 0;
+  padding: 20px 10px;
+  border: 2px solid #3d2a1d;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.forageOption h3 {
+  color: #3d2a1d;
+  margin-bottom: 15px;
+}
+
+.forageOption p {
+  font-size: 14px;
+}
+
+.forageOption.selected {
+  border: 3px solid green;
+  background: #e9f5e9;
+}
+
+.forageModal button:not(.forageCloseBtn) {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 5px;
+  background: green;
+  color: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.forageModal button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#forageModalMessage {
+  color: #3d2a1d;
+  font-weight: bold;
+}
+
+@media (max-width: 650px) {
+  .forageOptions {
+    flex-direction: column;
+  }
+  .forageModalContent {
+    width: 90%;
+    padding: 25px 15px;
+  }
+}
+.workerWarning {
+  color: red;
+  font-weight: bold;
+  font-size: 13px;
+  min-height: 18px;
+}
+
+.tutorialPopup {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 450px;
+  max-width: 90%;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 3px solid #3d2a1d;
+  border-radius: 15px;
+  text-align: center;
+  z-index: 1000;
+  cursor: pointer;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+}
+
+.tutorialPopup h2 {
+  color: #3d2a1d;
+  margin-bottom: 12px;
+}
+
+.tutorialPopup p {
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.tutorialContinue {
+  font-size: 12px;
+  color: gray;
+  margin-top: 15px;
+}
+
+.tutorialTasks {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 230px;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 3px solid #3d2a1d;
+  border-radius: 12px;
+  text-align: left;
+  z-index: 1000;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.tutorialTasks h3 {
+  color: #3d2a1d;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.tutorialTasks p {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.tutorialEggCount {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 12px 18px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #3d2a1d;
+  border-radius: 10px;
+  color: #3d2a1d;
+  font-weight: bold;
+  z-index: 1000;
+}
+
+.tutorialHighlight {
+  outline: 4px solid yellow;
+  outline-offset: 5px;
+  border-radius: 10px;
+  animation: tutorialBlink 2.5s ease-in-out infinite alternate;
+  z-index: 150 !important;
+}
+
+@keyframes tutorialBlink {
+  from {
+    outline-color: transparent;
+    box-shadow: 0 0 0 transparent;
+  }
+  to {
+    outline-color: yellow;
+    box-shadow: 0 0 18px yellow;
+  }
+}
+.hidden {
+  display: none !important;
+}
+
+.areaCovered {
+  pointer-events: none !important;
+}
+
+.areaCovered > .popup {
+  display: none !important;
+}
+
+.covers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tutorialHighlight {
+  outline: 4px solid yellow;
+  outline-offset: 5px;
+  border-radius: 10px;
+  animation: tutorialBlink 2.5s ease-in-out infinite alternate;
+  z-index: 150 !important;
+}
+
+@keyframes tutorialBlink {
+  from {
+    outline-color: transparent;
+    box-shadow: 0 0 0 transparent;
+  }
+  to {
+    outline-color: yellow;
+    box-shadow: 0 0 18px yellow;
+  }
+}
+.tutorialCropLimit {
+  color: #b34b3b;
+  font-size: 12px;
+  margin-top: 5px;
+  text-align: center;
+}
+
+.covers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.coverUnlockLabel {
+  position: absolute;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  min-width: 145px;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #6b4931;
+  border-radius: 10px;
+  color: #3d2a1d;
+  text-align: center;
+  cursor: pointer;
+  pointer-events: auto;
+  font-size: 14px;
+}
+
+.coverUnlockLabel strong {
+  font-size: 18px;
+}
+
+.coverUnlockLabel:hover {
+  background: #fff4d8;
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.coverUnlockMessage {
+  font-weight: bold;
+}
+
+.forageLabel {
+  left: 46.5%;
+  top: 35%;
+}
+
+.bedroomLabel {
+  left: 13%;
+  top: 75%;
+}
+
+.storageLabel {
+  left: 20%;
+  top: 52%;
+}
+
+.floatingSeedButton {
+  position: fixed;
+  z-index: 2000;
+  min-width: 150px;
+  padding: 12px 16px;
+  border: 2px solid #526b3b;
+  border-radius: 10px;
+  background: #dcebc5;
+  color: #26351d;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  animation: seedButtonAppear 0.25s ease-out;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.floatingSeedButton:hover {
+  background: #c5dfa5;
+  transform: scale(1.08);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+}
+.floatingSeedButton:active {
+  transform: scale(0.95);
+}
+
+@keyframes seedButtonAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.journalButton {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 12px 18px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 3px solid #6b4931;
+  border-radius: 12px;
+  color: #3d2a1d;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  z-index: 2000;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+.journalButton:hover {
+  background: #f3dfb5;
+}
+
+.journalOverlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 3000;
+}
+
+.journalWindow {
+  position: relative;
+  width: 600px;
+  max-width: 90%;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 30px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 5px solid #6b4931;
+  border-radius: 18px;
+  color: #3d2a1d;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+.journalWindow h2 {
+  color: #6b4931;
+  margin-bottom: 10px;
+}
+
+.journalSubtitle {
+  margin-bottom: 20px;
+  color: #80654c;
+}
+
+.journalClose {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  background: #8b4938;
+  border: none;
+  border-radius: 50%;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.journalEntries {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.journalEntry {
+  width: 100%;
+  padding: 14px;
+  background: #fff4d8;
+  border: 2px solid #9a7958;
+  border-radius: 10px;
+  color: #3d2a1d;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.journalEntry:hover:not(:disabled) {
+  background: #e9d4ad;
+}
+
+.lockedJournalEntry {
+  background: #e5e0d6;
+  border-color: #aaa096;
+  color: #77716a;
+  cursor: not-allowed;
+}
+
+.journalDetailView {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.journalDetailView img {
+  width: 220px;
+  height: 160px;
+  -o-object-fit: contain;
+     object-fit: contain;
+  border: 3px solid #9a7958;
+  border-radius: 12px;
+  background: #fff4d8;
+}
+
+.journalDetailView p {
+  max-width: 450px;
+  line-height: 1.6;
+  font-size: 16px;
+}
+
+#journalBackButton {
+  padding: 10px 25px;
+  background: #6b4931;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#journalBackButton:hover {
+  background: #8b6548;
+}
+
+.hidden {
   display: none !important;
 }/*# sourceMappingURL=style.css.map */

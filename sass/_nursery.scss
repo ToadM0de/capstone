@@ -21,27 +21,33 @@
 }
 
 .popup {
-    position: absolute;
-    bottom: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 180px;
-    padding: 15px;
-    background: white;
-    border: 2px solid brown;
-    border-radius: 10px;
-    text-align: center;
-    // Makes the popup invisible and unclickable by default
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity 0.2s ease;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 180px;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #3d2a1d;
+  border-radius: 10px;
+  text-align: center;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition: opacity 0.2s ease;
 }
 
-// Show popup when hovering over the parent element
-.hover:hover > .popup,
-.hover:focus-within > .popup {
-    opacity: 1;
+.hover:not(.areaCovered):hover > .popup,
+.hover:not(.areaCovered):focus-within > .popup {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.hover:not(.areaCovered):hover > .popup,
+.hover:not(.areaCovered):focus-within > .popup {
     visibility: visible;
     pointer-events: auto;
 }
@@ -56,7 +62,7 @@
     border: none;
     border-radius: 5px;
     background-color: green;
-    color: white;
+    color: rgba(255, 255, 255, 0.92);
     cursor: pointer;
     font-weight: bold;
 }
@@ -65,10 +71,10 @@
     position: fixed;
     display: none;
     padding: 10px 15px;
-    background: white;
-    border: 2px solid brown;
+    background: rgba(255, 255, 255, 0.92);
+    border: 2px solid #3d2a1d;
     border-radius: 10px;
-    color: brown;
+    color: #3d2a1d;
     font-size: 14px;
     text-align: center;
     z-index: 100;
@@ -78,10 +84,10 @@
     position: fixed;
     display: none;
     padding: 10px 15px;
-    background: white;
-    border: 2px solid brown;
+    background: rgba(255, 255, 255, 0.92);
+    border: 2px solid #3d2a1d;
     border-radius: 10px;
-    color: brown;
+    color: #3d2a1d;
     font-size: 14px;
     text-align: center;
     z-index: 100;
@@ -93,10 +99,10 @@
     left: 50%;
     transform: translate(-50%, -50%);
     padding: 20px 30px;
-    background: white;
-    border: 3px solid brown;
+    background: rgba(255, 255, 255, 0.92);
+    border: 3px solid #3d2a1d;
     border-radius: 12px;
-    color: brown;
+    color: #3d2a1d;
     font-size: 22px;
     font-weight: bold;
     z-index: 100;
@@ -110,20 +116,15 @@
     pointer-events: none;
 }
 
-/* Invisible egg hover areas */
 .eggArea {
     position: absolute;
-
     width: 3%;
     height: 6%;
-
     transform: translate(-50%, -50%);
-
     z-index: 10;
     cursor: pointer;
 }
 
-// Targeting specific eggs, helps with keeping page responsive
 .eggArea[egg="egg1"] {
     left: 67.53%;
     top: 57.36%;

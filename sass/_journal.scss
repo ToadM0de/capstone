@@ -1,0 +1,138 @@
+.journalButton {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 12px 18px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 3px solid #6b4931;
+  border-radius: 12px;
+  color: #3d2a1d;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  z-index: 2000;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+.journalButton:hover {
+  background: #f3dfb5;
+}
+
+.journalOverlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 3000;
+}
+
+.journalWindow {
+  position: relative;
+  width: 600px;
+  max-width: 90%;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 30px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 5px solid #6b4931;
+  border-radius: 18px;
+  color: #3d2a1d;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+.journalWindow h2 {
+  color: #6b4931;
+  margin-bottom: 10px;
+}
+
+.journalSubtitle {
+  margin-bottom: 20px;
+  color: #80654c;
+}
+
+.journalClose {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  background: #8b4938;
+  border: none;
+  border-radius: 50%;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.journalEntries {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.journalEntry {
+  width: 100%;
+  padding: 14px;
+  background: #fff4d8;
+  border: 2px solid #9a7958;
+  border-radius: 10px;
+  color: #3d2a1d;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.journalEntry:hover:not(:disabled) {
+  background: #e9d4ad;
+}
+
+.lockedJournalEntry {
+  background: #e5e0d6;
+  border-color: #aaa096;
+  color: #77716a;
+  cursor: not-allowed;
+}
+
+.journalDetailView {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.journalDetailView img {
+  width: 220px;
+  height: 160px;
+  object-fit: contain;
+  border: 3px solid #9a7958;
+  border-radius: 12px;
+  background: #fff4d8;
+}
+
+.journalDetailView p {
+  max-width: 450px;
+
+  line-height: 1.6;
+  font-size: 16px;
+}
+
+#journalBackButton {
+  padding: 10px 25px;
+  background: #6b4931;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#journalBackButton:hover {
+  background: #8b6548;
+}
+
+.hidden {
+  display: none !important;
+}

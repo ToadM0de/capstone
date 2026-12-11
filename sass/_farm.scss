@@ -47,8 +47,8 @@
   z-index: 10;
 }
 
-.unlockPlotArea:hover > .popup,
-.unlockPlotArea:focus-within > .popup {
+.unlockPlotArea:not(.areaCovered):hover > .popup,
+.unlockPlotArea:not(.areaCovered):focus-within > .popup {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -96,8 +96,8 @@
     overflow-y: auto;
     overflow-x: hidden;
     padding: 15px;
-    background: white;
-    border: 2px solid brown;
+    background: rgba(255, 255, 255, 0.92);
+    border: 2px solid #3d2a1d;
     border-radius: 10px;
     text-align: center;
     z-index: 100;
@@ -108,7 +108,7 @@
 
 .farmPopup h3 {
     margin-bottom: 12px;
-    color: brown;
+    color: #3d2a1d;
 }
 
 .farmPopup p {
@@ -124,9 +124,9 @@
 
 .cropOption {
     padding: 10px;
-    border: 1px solid brown;
+    border: 1px solid #3d2a1d;
     border-radius: 8px;
-    background: white;
+    background: rgba(255, 255, 255, 0.92);
 }
 
 .cropOption p {
@@ -139,7 +139,7 @@
     border: none;
     border-radius: 5px;
     background-color: green;
-    color: white;
+    color: #fff4d8;
     cursor: pointer;
     font-weight: bold;
 }
@@ -148,17 +148,12 @@
     position: fixed;
     display: none;
     padding: 10px 15px;
-    background: white;
-    border: 2px solid brown;
+    background: rgba(255, 255, 255, 0.92);
+    border: 2px solid #3d2a1d;
     border-radius: 10px;
-    color: brown;
+    color: #3d2a1d;
     font-size: 14px;
     text-align: center;
     z-index: 100;
     pointer-events: none;
 }
-
-.unlockPlotArea > .popup.upgrade-hidden {
-    display: none !important;
-}
-

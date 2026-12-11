@@ -1,0 +1,190 @@
+.tutorialPopup {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 450px;
+  max-width: 90%;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 3px solid #3d2a1d;
+  border-radius: 15px;
+  text-align: center;
+  z-index: 1000;
+  cursor: pointer;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+}
+
+.tutorialPopup h2 {
+  color: #3d2a1d;
+  margin-bottom: 12px;
+}
+
+.tutorialPopup p {
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.tutorialContinue {
+  font-size: 12px;
+  color: gray;
+  margin-top: 15px;
+}
+
+.tutorialTasks {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 230px;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 3px solid #3d2a1d;
+  border-radius: 12px;
+  text-align: left;
+  z-index: 1000;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.tutorialTasks h3 {
+  color: #3d2a1d;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.tutorialTasks p {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.tutorialEggCount {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 12px 18px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #3d2a1d;
+  border-radius: 10px;
+  color: #3d2a1d;
+  font-weight: bold;
+  z-index: 1000;
+}
+
+.tutorialHighlight {
+  outline: 4px solid yellow;
+  outline-offset: 5px;
+  border-radius: 10px;
+  animation: tutorialBlink 2.5s ease-in-out infinite alternate;
+  z-index: 150 !important;
+}
+
+@keyframes tutorialBlink {
+  from {
+    outline-color: transparent;
+    box-shadow: 0 0 0 transparent;
+  }
+
+  to {
+    outline-color: yellow;
+    box-shadow: 0 0 18px yellow;
+  }
+}
+.hidden {
+  display: none !important;
+}
+
+.areaCovered {
+  pointer-events: none !important;
+}
+
+.areaCovered > .popup {
+  display: none !important;
+}
+
+.covers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tutorialHighlight {
+  outline: 4px solid yellow;
+  outline-offset: 5px;
+  border-radius: 10px;
+  animation: tutorialBlink 2.5s ease-in-out infinite alternate;
+  z-index: 150 !important;
+}
+
+@keyframes tutorialBlink {
+  from {
+    outline-color: transparent;
+    box-shadow: 0 0 0 transparent;
+  }
+
+  to {
+    outline-color: yellow;
+    box-shadow: 0 0 18px yellow;
+  }
+}
+
+.tutorialCropLimit {
+  color: #b34b3b;
+  font-size: 12px;
+  margin-top: 5px;
+  text-align: center;
+}
+
+
+
+.covers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.coverUnlockLabel {
+  position: absolute;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  min-width: 145px;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #6b4931;
+  border-radius: 10px;
+  color: #3d2a1d;
+  text-align: center;
+  cursor: pointer;
+  pointer-events: auto;
+  font-size: 14px;
+}
+
+.coverUnlockLabel strong {
+  font-size: 18px;
+}
+
+.coverUnlockLabel:hover {
+  background: #fff4d8;
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.coverUnlockMessage {
+  font-weight: bold;
+}
+
+.forageLabel {
+  left: 46.5%;
+  top: 35%;
+}
+
+.bedroomLabel {
+  left: 13%;
+  top: 75%;
+}
+
+.storageLabel {
+  left: 20%;
+  top: 52%;
+}

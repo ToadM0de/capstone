@@ -1,9 +1,11 @@
-// Resources
-export let food = 200;
-export let workers = 200;
-export let leaves = 200;
+export let food = 0;
+export let foodCapacity = 200;
+export let workers = 0;
+export let workerCapacity = 200;
+export let seeds = 5;
+export let leaves = 3;
+export let twigs = 3;
 
-// Egg related variables
 let eggCost = 5;
 let hatchTime = 5;
 let eggHatchTimes = {
@@ -22,10 +24,11 @@ let eggSlots = {
   egg3: false,
 };
 
-// HTML elements
 const foodCount = document.getElementById("foodCount");
 const workerCount = document.getElementById("workerCount");
+const seedCount = document.getElementById("seedCount");
 const leafCount = document.getElementById("leafCount");
+const twigCount = document.getElementById("twigCount");
 const eggCostDisplay = document.getElementById("eggCost");
 const eggMessage = document.getElementById("eggMessage");
 const produceEggBtn = document.getElementById("produceEgg");
@@ -42,7 +45,38 @@ const upgradeNest3Btn = document.getElementById("upgradeNest3");
 const nest2Hover = document.querySelector(".nest2Hover");
 const nest3Hover = document.querySelector(".nest3Hover");
 
-// Allows other JS files to spend leaves
+window.nurseryUpgradesVisible = false;
+
+nest2Hover.classList.add("hidden");
+nest3Hover.classList.add("hidden");
+
+upgradeNest2Btn.textContent = "Upgrade Nursery";
+upgradeNest3Btn.textContent = "Upgrade Nursery";
+
+const nest2Message = document.getElementById("nest2Message");
+const nest3Message = document.getElementById("nest3Message");
+
+export function spendSeeds(amount) {
+  if (seeds < amount) {
+    return false;
+  }
+
+  seeds -= amount;
+  updateResources();
+
+  return true;
+}
+
+export function addFood(amount) {
+  food = Math.min(food + amount, foodCapacity);
+  updateResources();
+}
+
+export function addSeeds(amount) {
+  seeds += amount;
+  updateResources();
+}
+
 export function spendLeaves(amount) {
   if (leaves < amount) {
     return false;
@@ -54,13 +88,56 @@ export function spendLeaves(amount) {
   return true;
 }
 
-// Allows other JS files to add food
-export function addFood(amount) {
-  food += amount;
+export function addLeaves(amount) {
+  leaves += amount;
   updateResources();
 }
 
-// Allows other JS files to spend workers
+export function spendTwigs(amount) {
+  if (twigs < amount) {
+    return false;
+  }
+
+  twigs -= amount;
+  updateResources();
+
+  return true;
+}
+
+export function addTwigs(amount) {
+  twigs += amount;
+  updateResources();
+}
+
+export function spendFood(amount) {
+  if (food < amount) {
+    return false;
+  }
+
+  food -= amount;
+  updateResources();
+
+  return true;
+}
+
+export function canStoreFood(amount) {
+  return food + amount <= foodCapacity;
+}
+
+export function hasWorkerSpace() {
+  return workers < workerCapacity;
+}
+
+export function increaseFoodCapacity(amount) {
+  foodCapacity += amount;
+  updateResources();
+}
+
+export function increaseWorkerCapacity(amount) {
+  workerCapacity += amount;
+  updateResources();
+}
+
 export function spendWorkers(amount) {
   if (workers < amount) {
     return false;
@@ -72,26 +149,56 @@ export function spendWorkers(amount) {
   return true;
 }
 
-// Updates resources
-export function updateResources() {
-  foodCount.textContent = food;
-  workerCount.textContent = workers;
-  leafCount.textContent = leaves;
-
-  eggCostDisplay.textContent = eggCost;
-
-  updateBtns();
+export function addWorkers(amount) {
+  workers = Math.min(workers + amount, workerCapacity);
+  updateResources();
 }
 
-// Makes btns disabled if theres not enough food to upgrade nests
+export function updateResources() {
+  if (foodCount) {
+    foodCount.textContent = food;
+  }
+
+  if (workerCount) {
+    workerCount.textContent = workers;
+  }
+
+  if (seedCount) {
+    seedCount.textContent = seeds;
+  }
+
+  if (leafCount) {
+    leafCount.textContent = leaves;
+  }
+
+  if (twigCount) {
+    twigCount.textContent = twigs;
+  }
+
+  if (document.getElementById("foodCapacity")) {
+    document.getElementById("foodCapacity").textContent = foodCapacity;
+  }
+
+  if (document.getElementById("workerCapacity")) {
+    document.getElementById("workerCapacity").textContent = workerCapacity;
+  }
+
+  if (eggCostDisplay) {
+    eggCostDisplay.textContent = eggCost;
+  }
+
+  updateBtns();
+
+  document.dispatchEvent(new Event("resourcesUpdated"));
+}
+
 function updateBtns() {
   produceEggBtn.disabled = false;
 
-  upgradeNest2Btn.disabled = food < 10;
-  upgradeNest3Btn.disabled = food < 20;
+  upgradeNest2Btn.disabled = false;
+  upgradeNest3Btn.disabled = false;
 }
 
-// Looks to see if nests are empty in order
 function getAvailableEgg() {
   if (!eggSlots.egg1) {
     return "egg1";
@@ -111,7 +218,6 @@ function getAvailableEgg() {
 let hoveredEggTarget = null;
 let eggTimerInterval = null;
 
-// Shows popup when hovering over an egg, updates timer every second
 function showEggTimer(eggId, target) {
   if (!eggSlots[eggId]) {
     return;
@@ -131,7 +237,6 @@ function showEggTimer(eggId, target) {
   }, 1000);
 }
 
-// Hides popup when not hovering over an egg, stops updating timer
 function hideEggTimer(eggId) {
   if (hoveredEgg === eggId) {
     hoveredEgg = null;
@@ -142,7 +247,6 @@ function hideEggTimer(eggId) {
   }
 }
 
-// Calculates how many seconds until egg hatches, positions popup, updates text
 function updateEggTimer() {
   if (hoveredEgg === null || hoveredEggTarget === null) {
     return;
@@ -153,19 +257,21 @@ function updateEggTimer() {
     return;
   }
 
-  // Calculates time remaining
   let timeLeft = eggHatchTimes[hoveredEgg] - Date.now();
-  // Converts milliseconds to seconds, rounds up, ensures it doesn't go below 0
+
   let secondsLeft = Math.max(0, Math.ceil(timeLeft / 1000));
 
-  eggTimerText.textContent = "Hatches in: " + secondsLeft + " seconds";
+  if (secondsLeft === 0 && !hasWorkerSpace()) {
+    eggTimerText.textContent =
+      "No worker space available. Egg will hatch when space is available.";
+  } else {
+    eggTimerText.textContent = "Hatches in: " + secondsLeft + " seconds";
+  }
 
   let position = hoveredEggTarget.getBoundingClientRect();
-  //   Calculates where the popup should be
   let popupLeft = position.left + position.width / 2;
   let popupTop = position.top - 10;
 
-  //   Keeps popup from going outside of the browser
   popupLeft = Math.max(
     eggTimer.offsetWidth / 2 + 5,
     Math.min(popupLeft, window.innerWidth - eggTimer.offsetWidth / 2 - 5),
@@ -181,11 +287,14 @@ function updateEggTimer() {
   eggTimer.style.transform = "translate(-50%, -100%)";
 }
 
-// Makes it where popup appears when hovering over an egg and disapears when not hovering
 document.querySelectorAll(".eggArea").forEach(function (area) {
   let eggId = area.getAttribute("egg");
 
   area.addEventListener("mouseenter", function () {
+    if (area.classList.contains("areaCovered")) {
+      return;
+    }
+
     showEggTimer(eggId, area);
   });
 
@@ -199,7 +308,6 @@ window.addEventListener("scroll", updateEggTimer);
 
 let hatchMessageTimeout;
 
-// Shows hatch message for 2 seconds
 function showHatchMessage() {
   hatchMessage.style.display = "block";
 
@@ -210,9 +318,52 @@ function showHatchMessage() {
   }, 2000);
 }
 
-// Prevent egg from being produced if all nests are full or if there isnt enough food, produces egg and starts timer if else
+function tryHatchEgg(eggId) {
+  if (!eggSlots[eggId]) {
+    return;
+  }
+
+  if (Date.now() < eggHatchTimes[eggId]) {
+    return;
+  }
+
+  if (!hasWorkerSpace()) {
+    return;
+  }
+
+  let eggImg = document.getElementById(eggId);
+
+  eggImg.classList.add("hidden");
+
+  eggHatchTimes[eggId] = 0;
+  eggSlots[eggId] = false;
+
+  addWorkers(1);
+
+  window.dispatchEvent(
+    new CustomEvent("tutorialEvent", {
+      detail: {
+        action: "eggHatched",
+      },
+    }),
+  );
+
+  showHatchMessage();
+
+  if (hoveredEgg === eggId) {
+    updateEggTimer();
+  }
+}
+
+document.addEventListener("resourcesUpdated", function () {
+  tryHatchEgg("egg1");
+  tryHatchEgg("egg2");
+  tryHatchEgg("egg3");
+});
+
 produceEggBtn.addEventListener("click", function () {
   produceEggBtn.blur();
+
   let availableEgg = getAvailableEgg();
 
   if (availableEgg === null) {
@@ -221,7 +372,7 @@ produceEggBtn.addEventListener("click", function () {
   }
 
   if (food < eggCost) {
-    eggMessage.textContent = "Not enough food to produce an egg";
+    eggMessage.textContent = "Not enough food to lay an egg";
     return;
   }
 
@@ -234,68 +385,111 @@ produceEggBtn.addEventListener("click", function () {
   eggImg.classList.remove("hidden");
 
   let currentHatchTime = hatchTime;
-  // How long an egg takes to hatch
+
   eggHatchTimes[availableEgg] = Date.now() + currentHatchTime * 1000;
 
-  eggCost += 2;
-  hatchTime += 5;
+  eggCost = Math.min(eggCost + 1, 15);
+
+  hatchTime = Math.min(hatchTime + 1, 20);
 
   updateResources();
 
-  eggMessage.textContent = "Egg produced";
+  eggMessage.textContent = "Egg laid";
 
-  //When egg hatches, remove egg, reset timer, add worker, update resources, show notification, hide timer if egg was being hovered over
+  window.dispatchEvent(
+    new CustomEvent("tutorialEvent", {
+      detail: {
+        action: "eggProduced",
+      },
+    }),
+  );
+
   setTimeout(function () {
-    eggImg.classList.add("hidden");
-
-    eggHatchTimes[availableEgg] = 0;
-
-    eggSlots[availableEgg] = false;
-
-    workers++;
-
-    updateResources();
-
-    if (eggMessage.textContent.includes("All nests are full")) {
-      eggMessage.textContent = "";
-    }
-
-    showHatchMessage();
-
-    if (hoveredEgg === availableEgg) {
-      hideEggTimer(availableEgg);
-    }
+    tryHatchEgg(availableEgg);
   }, currentHatchTime * 1000);
 });
 
-// If there is 10 food, unlock and show nest 2, hide nest 2 hover, show nest 3 hover, update removed resources
 upgradeNest2Btn.addEventListener("click", function () {
-  if (food < 10) {
+  upgradeNest2Btn.blur();
+
+  if (nest2Unlocked) {
     return;
   }
 
-  food -= 10;
+  if (twigs < 3) {
+    nest2Message.textContent = "Not enough twigs! You need 3.";
+    return;
+  }
+
+  if (workers < 3) {
+    nest2Message.textContent = "Not enough workers! You need 3.";
+    return;
+  }
+
+  spendTwigs(3);
+  spendWorkers(3);
+
+  nest2Message.textContent = "";
 
   nest2Unlocked = true;
+
+  window.dispatchEvent(
+    new CustomEvent("tutorialEvent", {
+      detail: {
+        action: "nestUpgraded",
+        nest: 2,
+      },
+    }),
+  );
 
   nest2.classList.remove("hidden");
 
   nest2Hover.classList.add("hidden");
 
-  nest3Hover.classList.remove("hidden");
+  if (window.thirdUpgradesAllowed) {
+    nest3Hover.classList.remove("hidden");
+  }
 
   updateResources();
 });
 
-// Same as nest 2 upgrade but for nest 3, requires 20 food to unlock
 upgradeNest3Btn.addEventListener("click", function () {
-  if (food < 20) {
+  upgradeNest3Btn.blur();
+
+  if (!window.thirdUpgradesAllowed) {
+    nest3Message.textContent = "This upgrade is available later!";
     return;
   }
 
-  food -= 20;
+  if (nest3Unlocked) {
+    return;
+  }
+
+  if (twigs < 5) {
+    nest3Message.textContent = "Not enough twigs! You need 5.";
+    return;
+  }
+
+  if (workers < 5) {
+    nest3Message.textContent = "Not enough workers! You need 5.";
+    return;
+  }
+
+  spendTwigs(5);
+  spendWorkers(5);
+
+  nest3Message.textContent = "";
 
   nest3Unlocked = true;
+
+  window.dispatchEvent(
+    new CustomEvent("tutorialEvent", {
+      detail: {
+        action: "nestUpgraded",
+        nest: 3,
+      },
+    }),
+  );
 
   nest3.classList.remove("hidden");
 
@@ -304,6 +498,28 @@ upgradeNest3Btn.addEventListener("click", function () {
   updateResources();
 });
 
+nest2Hover.addEventListener("mouseleave", function () {
+  nest2Hover.classList.remove("upgraded");
+});
+
+window.addEventListener("thirdUpgradesAvailable", function () {
+  if (nest2Unlocked && !nest3Unlocked) {
+    nest3Hover.classList.remove("hidden");
+  }
+});
+
+window.addEventListener("nurseryUpgradesAvailable", function () {
+  if (!nest2Unlocked) {
+    nest2Hover.classList.remove("hidden");
+  }
+});
+
 nest3Hover.classList.add("hidden");
 
-updateResources();
+export function isNest2Unlocked() {
+  return nest2Unlocked;
+}
+
+export function isNest3Unlocked() {
+  return nest3Unlocked;
+}
